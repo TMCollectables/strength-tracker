@@ -1,5 +1,9 @@
 # Revision log
 
+## Version 1.7.0, build 9 (Dec 29, 2026)
+
+- Start over button with two choices, a confirmation and an undo
+
 ## Version 1.6.0, build 8 (Dec 29, 2026)
 
 - Change the length of any timer with − and +

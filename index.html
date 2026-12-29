@@ -53,7 +53,8 @@ main{padding-top:16px}.prog{display:flex;gap:4px;margin:8px 0 14px}.prog i{flex:
 .ic{flex:none;width:48px;height:48px;border-radius:11px;display:grid;place-items:center}.ic svg{width:28px;height:28px;margin:0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.warm .ic{background:var(--amb);color:var(--amb2)}.lift .ic{background:var(--lft);color:var(--lft2)}.move .ic{background:var(--grn);color:var(--grn2)}
 .tag{display:inline-block;border-radius:5px;padding:1px 8px;font-size:13px;font-weight:600;margin-bottom:3px}.Push{background:light-dark(#ffe0d1,#5c2410);color:light-dark(#963208,#ffbd9e)}.Pull{background:light-dark(#ece0ff,#40246e);color:light-dark(#5b27ad,#d6bcff)}.Legs{background:var(--lft);color:var(--lft2)}.Core{background:light-dark(#dfe3ec,#333c55);color:light-dark(#3c4560,#ccd4ea)}
 .pair{border:1px solid var(--line);border-radius:18px;padding:14px 8px 0;margin:16px -8px;background:light-dark(#f7f8fc,#10172b)}.pair>h3,.pair>p{padding:0 8px}.pair>p{margin-bottom:10px}.pair .card{background:var(--bg);margin-bottom:8px}.pair .card.done{background:var(--soft)}
-.tick{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600}.done .tick{background:#1f9d5c;color:#fff}.pf{display:flex;gap:13px;align-items:center;width:100%;text-align:left;padding:14px;margin:10px 0;border:2px solid transparent;border-radius:14px;font-weight:400}.pf b{font:700 23px/1.1 "Barlow Condensed",sans-serif}.pf .tick{border:2px solid var(--dim)}.pf.on{border-color:var(--lft2)}.pf.on .tick{background:var(--lft2);border-color:var(--lft2);color:var(--bg)}
+.tick{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600}.done .tick{background:#1f9d5c;color:#fff}.danger{background:light-dark(#c22a1e,#b3261b);color:#fff}
+.pf{display:flex;gap:13px;align-items:center;width:100%;text-align:left;padding:14px;margin:10px 0;border:2px solid transparent;border-radius:14px;font-weight:400}.pf b{font:700 23px/1.1 "Barlow Condensed",sans-serif}.pf .tick{border:2px solid var(--dim)}.pf.on{border-color:var(--lft2)}.pf.on .tick{background:var(--lft2);border-color:var(--lft2);color:var(--bg)}
 .cb{padding:2px 14px 16px}.how{background:none;padding:0;color:var(--link);margin-top:8px}
 .sum{background:var(--blue);color:#fff;border-radius:16px;padding:22px 18px}.sum .stats{margin:18px 0}.sum li{margin-bottom:4px}
 dl{margin:10px 0 0}dt{font-weight:600}dd{margin:0 0 10px;color:var(--dim)}
@@ -88,6 +89,7 @@ nav button{flex:1;max-width:240px;background:none;min-height:48px}nav [aria-pres
 <script>{
 // newest first: version, date, changes. The build number is the count of releases.
 const LOG=[
+['1.7.0','Dec 29, 2026',['Start over button with two choices, a confirmation and an undo']],
 ['1.6.0','Dec 29, 2026',['Change the length of any timer with − and +','Plank times can be set on the card and carry forward','Stopping a plank early logs the seconds you held','Stretch and warm-up times are remembered','Rest timer can be shortened as well as extended']],
 ['1.5.0','Dec 29, 2026',['Push, Pull, Legs and Core tags on every exercise','Push + Pull shows partners as pairs and alternates their sets','Triceps moved to Upper body A and rear delt raise to Upper body B, so every exercise has a partner','Rest timer shows what is next','Finishing a card always moves forward, even if you skipped the warm-up','Build number and revision log']],
 ['1.4.0','Dec 29, 2026',['Workout profiles: Balanced and Push + Pull','Weights follow each exercise when you switch']],
@@ -246,6 +248,7 @@ function plan(){const n=dayNo(iso(new Date()));main.innerHTML=`<section><h2>Work
  `<section><h2>How weights go up</h2><p>Hit every rep and the app adds 5 lb next time on squat, bench, hinge and row. Smaller lifts move up more slowly. Miss reps and the weight stays put. Miss twice and it drops 10%. Dumbbells stop at 20 lb, so reps go up instead. If you change a weight, later weeks follow what you used.</p></section>
  <section><h2>Setup</h2><p>Start on any day. Day 1 is squats and day 7 is your rest day. Changing the date moves the calendar and keeps what you logged.</p><div class="form"><label>Start date<input type="date" id="set-start" value="${esc(conf().start)}"></label><label>Goal weight, lb<input id="set-goal" inputmode="decimal" value="${esc(conf().goalLb)}"></label><label>Starting weight, lb<input id="set-first" inputmode="decimal" value="${esc(conf().startLb)}"></label></div><button data-a="now" id="now">Start today</button> <span id="smsg" class="small" role="status"></span></section>
  <section><h2>Backup</h2><p>Your log lives only on this device. Save a backup every week or two and keep it somewhere else.</p><div class="fix"><button class="go" data-a="backup" id="backup">Save backup</button><button data-a="pick" id="pick">Restore</button><input type="file" id="file" accept=".json,application/json" hidden></div><p id="msg" class="small" role="status"></p></section>
+ <section id="resetbox"><h2>Start over</h2>${V.wiped?`<p>Reset done. You can undo it until you close the app.</p><button class="big go" data-a="unreset" id="unreset">Undo reset</button>`:V.ask?`<p><b>This erases ${Object.keys(docs).filter(p=>/^logs/.test(p)&&get(p)).length} workouts and ${bodies().length} check-ins from this device.</b> Save a backup first if you might want them.</p><button class="big danger" data-a="wipe" data-v="log" id="wipe-log">Erase my log, keep my setup</button><p class="small dim" style="margin-top:6px">Keeps your profile, start date, weights in Setup and timer lengths.</p><button class="big danger" data-a="wipe" data-v="all" id="wipe-all">Erase everything</button><p class="small dim" style="margin-top:6px">Back to a brand new app.</p><button class="big" data-a="ask" id="ask">Cancel</button>`:`<p>Clear your test data and begin again.</p><button class="big" data-a="ask" id="ask">Reset the app</button>`}</section>
  <section><h2>About this app</h2><p id="ver"><b>Version ${VERSION}</b>, build ${BUILD}</p><details id="revlog"><summary>Revision log</summary>${LOG.map(([v,d,c],i)=>`<div style="margin-bottom:16px"><b>Version ${v}</b>, build ${BUILD-i}<br><span class="small dim">${d}</span><ul style="margin:4px 0 0;padding-left:20px">${c.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</details></section>`}
 const bodies=()=>Object.keys(docs).filter(p=>p.startsWith('body/')&&get(p)).map(p=>({d:p.slice(5),...get(p)})).sort((a,b)=>a.d<b.d?-1:1);
 function progress(){const B=bodies(),W=B.filter(b=>num(b.lb)!=null),R=B.filter(b=>num(b.reach)!=null),C=conf(),done=Object.keys(docs).filter(p=>/^logs/.test(p)&&get(p)?.done).length,last=num(W.at(-1)?.lb)??num(C.startLb),df=V.draft;
@@ -300,6 +303,9 @@ document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.hidde
 
 const setTime=(k,v)=>edit(L=>{ex(L,k).t=Math.max(5,Math.min(600,Math.round(v)))});
 const A={
+ ask(){V.ask=!V.ask;V.wiped=null;draw();$('resetbox').scrollIntoView({block:'center'})},
+ wipe(b){V.wiped=JSON.stringify(docs);const keepSet=b.dataset.v==='log'?docs['settings/main']:null;docs=keepSet?{'settings/main':keepSet}:{};keep();V.ask=false;V.last=null;V.rest=0;V.draft={};V.gone=null;V.open=null;run();today();V.tab='plan';draw();$('resetbox').scrollIntoView({block:'center'})},
+ unreset(){docs=JSON.parse(V.wiped);keep();V.wiped=null;today();V.tab='plan';draw();$('resetbox').scrollIntoView({block:'center'})},
  tm(b){const e=find(b.dataset.k);setTime(e.k,goal(e,V.d,V.w).r+ +b.dataset.v)},
  ptime(b){const j=P.list[P.i].r?P.i+1:P.i,x=P.list[j],k=stepKey(x),d=+b.dataset.v*bump(x),n=Math.max(P.key==='hold'?5:10,x.s+d),dd=n-x.s;if(!dd)return;
   if(j===P.i){const l=P.paused?P.left:P.end-Date.now();P.left=Math.max(1e3,l+dd*1e3);P.end=Date.now()+P.left;P.beat=-1}
@@ -317,7 +323,7 @@ const A={
  pskip(){if(P.got&&!P.list[P.i].r)P.got.push(Math.round((P.list[P.i].s*1e3-(P.paused?P.left:P.end-Date.now()))/1e3));if(P.i>=P.list.length-1){finishP();return}const z=P.paused;step(P.i+1);if(z){P.paused=true;paint()}},
  pback(){let j=P.i;const x=P.list[j];if(x.r||P.left>x.s*1e3-3e3){j--;while(j>0&&P.list[j].r)j--}step(Math.max(0,j));},
  now(){begin(iso(new Date()))},
- tab(b){V.tab=b.dataset.v;V.gone=null;V.sum=false;draw();scrollTo(0,0)},
+ tab(b){V.tab=b.dataset.v;V.gone=null;V.ask=false;V.sum=false;draw();scrollTo(0,0)},
  wk(b){V.w=Math.max(1,Math.min(20,V.w+ +b.dataset.v));V.open=null;V.card='';V.sum=false;draw()},
  day(b){V.d=+b.dataset.v;V.open=null;V.card='';V.sum=false;draw()},
  open(b){V.w=+b.dataset.w;V.d=+b.dataset.v;V.tab='today';V.open=null;V.card='';V.sum=false;draw();scrollTo(0,0)},
