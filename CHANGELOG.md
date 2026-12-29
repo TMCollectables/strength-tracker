@@ -1,5 +1,10 @@
 # Revision log
 
+## Version 1.8.0, build 10 (Dec 29, 2026)
+
+- Drawings on every exercise that swap between start and end positions
+- Drawings in the guided warm-up, mobility, cardio and plank timers
+
 ## Version 1.7.0, build 9 (Dec 29, 2026)
 
 - Start over button with two choices, a confirmation and an undo

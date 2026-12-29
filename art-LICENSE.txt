@@ -1,0 +1,14 @@
+Exercise drawings in art.js
+
+Most drawings are from Workout Guide (https://github.com/bryllim/workout-guide),
+Copyright (c) 2026 Bryl Lim, which builds on pose artwork by Everkinetic
+(https://github.com/everkinetic/data). The bench press and rear delt raise are
+adapted directly from Everkinetic.
+
+Changes: recolored, cropped, vector traced or simplified, and paired as start and end positions.
+
+Drawn for this app: wall hinge, broomstick hinge, hamstring stretch on back,
+90/90 stretch and switch, ankle rocks, open-book rotation and slow roll-down.
+
+All drawings in art.js are licensed under CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/
