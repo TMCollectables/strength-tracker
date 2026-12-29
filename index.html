@@ -82,7 +82,7 @@ nav button{flex:1;max-width:240px;background:none;min-height:48px}nav [aria-pres
 <p id="pnext"></p><div id="pbtn"><button data-a="pback">Back</button><button data-a="ppause" id="ppause" class="go">Pause</button><button data-a="pskip">Next</button></div></div>
 <nav aria-label="Views"><button data-a="tab" data-v="today">Workout</button><button data-a="tab" data-v="plan">20 weeks</button><button data-a="tab" data-v="progress">Progress</button></nav>
 <script>{
-const VERSION='1.3.0';
+const VERSION='1.3.1';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const TITLE=['Squat day','Push day','Cardio and mobility','Hinge day','Pull day','Row and mobility','Rest day'];
@@ -162,7 +162,7 @@ const name=(e,w)=>e.n2&&w>5?e.n2:e.n;
 /* view state */
 let V={tab:'today',w:1,d:0,open:null,draft:{},rest:0};const main=$('main');
 let shown=iso(new Date());
-function today(){V.card=undefined;V.sum=false;const n=dayNo(iso(new Date()));V.w=n<0?1:Math.min(20,Math.floor(n/7)+1);V.d=n<0?0:n>139?5:n%7}
+function today(){V.card='';V.sum=false;const n=dayNo(iso(new Date()));V.w=n<0?1:Math.min(20,Math.floor(n/7)+1);V.d=n<0?0:n>139?5:n%7}
 const IC={warm:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z"/>',lift:'<path d="M2 12h20M6 7v10M9 5v14M15 5v14M18 7v10"/>',move:'<path d="M3 12h4l3-7 4 14 3-7h4"/>'};
 const full=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 const nowAt=()=>{const n=dayNo(iso(new Date()));return n<0||n>139?null:[Math.floor(n/7)+1,n%7]};
@@ -267,10 +267,10 @@ const A={
  pskip(){if(P.i>=P.list.length-1){finishP();return}const z=P.paused;step(P.i+1);if(z){P.paused=true;paint()}},
  pback(){let j=P.i;const x=P.list[j];if(x.r||P.left>x.s*1e3-3e3){j--;while(j>0&&P.list[j].r)j--}step(Math.max(0,j));},
  now(){begin(iso(new Date()))},
- tab(b){V.tab=b.dataset.v;V.gone=null;V.card=undefined;V.sum=false;draw();scrollTo(0,0)},
- wk(b){V.w=Math.max(1,Math.min(20,V.w+ +b.dataset.v));V.open=null;V.card=undefined;V.sum=false;draw()},
- day(b){V.d=+b.dataset.v;V.open=null;V.card=undefined;V.sum=false;draw()},
- open(b){V.w=+b.dataset.w;V.d=+b.dataset.v;V.tab='today';V.open=null;V.card=undefined;V.sum=false;draw();scrollTo(0,0)},
+ tab(b){V.tab=b.dataset.v;V.gone=null;V.sum=false;draw();scrollTo(0,0)},
+ wk(b){V.w=Math.max(1,Math.min(20,V.w+ +b.dataset.v));V.open=null;V.card='';V.sum=false;draw()},
+ day(b){V.d=+b.dataset.v;V.open=null;V.card='';V.sum=false;draw()},
+ open(b){V.w=+b.dataset.w;V.d=+b.dataset.v;V.tab='today';V.open=null;V.card='';V.sum=false;draw();scrollTo(0,0)},
  chk(b){edit(L=>{L.c??={};L.c[b.dataset.v]=!L.c[b.dataset.v]});if(log(V.w,V.d).c[b.dataset.v])advance(b.dataset.v)},
  card(b){V.card=openKey()===b.dataset.v?'':b.dataset.v;V.open=null;draw()},
  how(b){V.how=V.how===b.dataset.v?null:b.dataset.v;draw()},
