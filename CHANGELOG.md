@@ -1,5 +1,13 @@
 # Revision log
 
+## Version 1.6.0, build 8 (Dec 29, 2026)
+
+- Change the length of any timer with − and +
+- Plank times can be set on the card and carry forward
+- Stopping a plank early logs the seconds you held
+- Stretch and warm-up times are remembered
+- Rest timer can be shortened as well as extended
+
 ## Version 1.5.0, build 7 (Dec 29, 2026)
 
 - Push, Pull, Legs and Core tags on every exercise
