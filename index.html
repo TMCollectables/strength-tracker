@@ -64,7 +64,7 @@ nav button{flex:1;max-width:240px;background:none;min-height:48px}nav [aria-pres
 <div id="rest" hidden><div class="wrap row"><span id="restl">Rest</span> <b id="restt" role="timer"></b><span><button data-a="rest30">+30s</button> <button data-a="skip">Skip</button></span></div></div>
 <nav aria-label="Views"><button data-a="tab" data-v="today">Workout</button><button data-a="tab" data-v="plan">20 weeks</button><button data-a="tab" data-v="progress">Progress</button></nav>
 <script>{
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const TITLE=['Squat day','Push day','Cardio and mobility','Hinge day','Pull day','Row and mobility','Rest day'];
@@ -113,6 +113,8 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const conf=()=>({start:'2027-01-04',...get('settings/main')});
 const dayNo=s=>Math.round((parse(s)-parse(conf().start))/864e5),dateOf=(w,d)=>{const x=parse(conf().start);x.setDate(x.getDate()+(w-1)*7+d);return x},nice=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 
+const dow=d=>(parse(conf().start).getDay()+6+d)%7; // program day 0-6 to weekday, Monday = 0
+
 /* program */
 const id=(w,d)=>'logs/w'+w+'d'+d,log=(w,d)=>get(id(w,d))||{};
 const r5=x=>Math.round(x/5)*5;
@@ -140,7 +142,7 @@ function head(){const{w,d}=V,P=PH[ph(w)];
  if(L){const e=L[0],g=goal(e,d,w),x=num(log(w,d).ex?.[e.k]?.w)??g.w;pic=`<div class="bar" role="img" aria-label="Barbell loaded to ${x} pounds"><div class="shaft"></div><div class="collar"></div>${plates(x).slice(0,9).map(p=>`<div class="pl" style="background:${PC[p][0]};height:${PC[p][1]}px;width:${PC[p][2]}px">${p}</div>`).join('')}<div class="sleeve"></div></div><p><b>${name(e,w)}, ${x} lb.</b> ${perSide(x)}</p>`}
  else if(d<6)pic=`<div class="mins">${cardio(w,d).m} <small>min cardio</small></div><p>Then 30 minutes of mobility</p>`;
  else pic=`<div class="mins">Off</div><p>An easy walk is plenty</p>`;
- $('head').innerHTML=`<div class="top"><button data-a="wk" data-v="-1" id="wkp" aria-label="Previous week">‹</button><span><b>Week ${w} of 20</b>, ${tag}</span><button data-a="wk" data-v="1" id="wkn" aria-label="Next week">›</button></div><div class="days">${DN.map((n,i)=>`<button data-a="day" data-v="${i}" id="day${i}" aria-pressed="${i===d}" class="${log(w,i).done?'done':''}">${n}</button>`).join('')}</div><h1>${TITLE[d]}</h1><p>${DL[d]}, ${nice(dateOf(w,d))}</p>${pic}`}
+ $('head').innerHTML=`<div class="top"><button data-a="wk" data-v="-1" id="wkp" aria-label="Previous week">‹</button><span><b>Week ${w} of 20</b>, ${tag}</span><button data-a="wk" data-v="1" id="wkn" aria-label="Next week">›</button></div><div class="days">${DN.map((_,i)=>`<button data-a="day" data-v="${i}" id="day${i}" aria-pressed="${i===d}" class="${log(w,i).done?'done':''}">${DN[dow(i)]}</button>`).join('')}</div><h1>${TITLE[d]}</h1><p>${DL[dow(d)]}, ${nice(dateOf(w,d))}</p>${pic}`}
 function exercise(e,w,d){const g=goal(e,d,w),l=log(w,d).ex?.[e.k]||{},x=num(l.w)??g.w,r=l.r||[],op=V.open?.startsWith(e.k+':')?+V.open.split(':')[1]:-1,ts=test(w)&&e.main;
  const wu=e.main&&x>=55?`Warm up: 45 lb x 10${x>=75?`, ${Math.max(50,r5(x*.7))} lb x 5`:''}. `:'';
  return`<div class="ex"><div class="row"><h3>${name(e,w)}</h3><span class="goal">${ts?'Max reps':`${g.s} x ${g.r}${e.u?' '+e.u:''}`}</span></div><p class="dim">${ts?'One set. Stop with 1 or 2 good reps left. ':''}${w>5&&e.c2||e.c}</p>
@@ -154,9 +156,9 @@ function workout(){const{w,d}=V,L=log(w,d),c=L.c||{};if(d===6){main.innerHTML=`<
  <section><h2>Finish with cardio</h2>${chk('cardio',c.cardio,FIN[d],'15 minutes, easy pace')}</section>`;
  else{const k=cardio(w,d);h=`<section><h2>Cardio</h2>${chk('cardio',c.cardio,k.m+' minutes',k.t)}</section><section><h2>Mobility, 30 minutes</h2><p class="dim">Aimed at bending: hamstrings, hips and back. Stretch to tension, not pain.</p>${list(LONG)}${chk('mob',c.mob,'Mobility done','All 10 moves')}</section>`}
  main.innerHTML=h+`<section><label for="note">Notes</label><textarea id="note" rows="2" placeholder="How it felt, anything sore">${esc(L.note)}</textarea><button class="big ${L.done?'':'go'}" data-a="done" id="done">${L.done?'Finished. Tap to reopen':'Finish workout'}</button><p class="small dim" style="margin-top:12px"><span id="sync">${label()}</span>. Stop if you get chest pain, dizziness or sharp joint pain, and get checked.</p></section>`}
-function plan(){const n=dayNo(iso(new Date()));main.innerHTML=PH.map((P,p)=>`<section><h2>${P.n}</h2><p class="dim">${P.t}. Main lifts ${P.s} x ${P.r}.</p>${[1,2,3,4,5].map(i=>{const w=p*5+i;return`<div class="wk"><span class="small"><b>Wk ${w}</b><br>${light(w)?'Lighter':test(w)?'Retest':nice(dateOf(w,0))}</span>${DN.slice(0,6).map((x,d)=>`<button data-a="open" data-w="${w}" data-v="${d}" class="${log(w,d).done?'done':''} ${n===(w-1)*7+d?'now':''}" aria-label="Week ${w} ${DL[d]}, ${TITLE[d]}${log(w,d).done?', finished':''}">${log(w,d).done?'✓':x}</button>`).join('')}</div>`}).join('')}</section>`).join('')+
+function plan(){const n=dayNo(iso(new Date()));main.innerHTML=PH.map((P,p)=>`<section><h2>${P.n}</h2><p class="dim">${P.t}. Main lifts ${P.s} x ${P.r}.</p>${[1,2,3,4,5].map(i=>{const w=p*5+i;return`<div class="wk"><span class="small"><b>Wk ${w}</b><br>${light(w)?'Lighter':test(w)?'Retest':nice(dateOf(w,0))}</span>${[0,1,2,3,4,5].map(d=>`<button data-a="open" data-w="${w}" data-v="${d}" class="${log(w,d).done?'done':''} ${n===(w-1)*7+d?'now':''}" aria-label="Week ${w} ${DL[dow(d)]}, ${TITLE[d]}${log(w,d).done?', finished':''}">${log(w,d).done?'✓':DN[dow(d)]}</button>`).join('')}</div>`}).join('')}</section>`).join('')+
  `<section><h2>How weights go up</h2><p>Hit every rep and the app adds 5 lb next time on squat, bench, hinge and row. Smaller lifts move up more slowly. Miss reps and the weight stays put. Miss twice and it drops 10%. Dumbbells stop at 20 lb, so reps go up instead. If you change a weight, later weeks follow what you used.</p></section>
- <section><h2>Setup</h2><div class="form"><label>Start date (a Monday)<input type="date" id="set-start" value="${esc(conf().start)}"></label><label>Goal weight, lb<input id="set-goal" inputmode="decimal" value="${esc(conf().goalLb)}"></label><label>Starting weight, lb<input id="set-first" inputmode="decimal" value="${esc(conf().startLb)}"></label></div></section>
+ <section><h2>Setup</h2><p>Start on any day. Day 1 is squats and day 7 is your rest day. Changing the date moves the calendar and keeps what you logged.</p><div class="form"><label>Start date<input type="date" id="set-start" value="${esc(conf().start)}"></label><label>Goal weight, lb<input id="set-goal" inputmode="decimal" value="${esc(conf().goalLb)}"></label><label>Starting weight, lb<input id="set-first" inputmode="decimal" value="${esc(conf().startLb)}"></label></div><button data-a="now" id="now">Start today</button> <span id="smsg" class="small" role="status"></span></section>
  <section><h2>Backup</h2><p>Your log lives only on this device. Save a backup every week or two and keep it somewhere else.</p><div class="fix"><button class="go" data-a="backup" id="backup">Save backup</button><button data-a="pick" id="pick">Restore</button><input type="file" id="file" accept=".json,application/json" hidden></div><p id="msg" class="small" role="status"></p><p class="small dim" style="margin-top:14px">Version ${VERSION}</p></section>`}
 const bodies=()=>Object.keys(docs).filter(p=>p.startsWith('body/')&&get(p)).map(p=>({d:p.slice(5),...get(p)})).sort((a,b)=>a.d<b.d?-1:1);
 function progress(){const B=bodies(),W=B.filter(b=>num(b.lb)!=null),R=B.filter(b=>num(b.reach)!=null),C=conf(),done=Object.keys(docs).filter(p=>/^logs/.test(p)&&get(p)?.done).length,last=num(W.at(-1)?.lb)??num(C.startLb),df=V.draft;
@@ -179,7 +181,9 @@ let tick,ac;function rest(s){V.rest=Date.now()+s*1e3;try{ac??=new(window.AudioCo
 function run(){clearInterval(tick);const f=()=>{const s=Math.ceil((V.rest-Date.now())/1e3);if(s<=0){clearInterval(tick);if(V.rest&&s>-3)beep();V.rest=0;$('rest').hidden=true;return}$('rest').hidden=false;$('restt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tick=setInterval(f,250);f()}
 function beep(){try{navigator.vibrate?.(300)}catch{}try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}catch{}}
 
+function begin(d){put('settings/main',{...conf(),start:d});today();V.open=null;draw();$('smsg').textContent='Day 1 is '+DL[dow(0)]+', '+nice(parse(d))+'.'}
 const A={
+ now(){begin(iso(new Date()))},
  tab(b){V.tab=b.dataset.v;V.gone=null;draw();scrollTo(0,0)},
  wk(b){V.w=Math.max(1,Math.min(20,V.w+ +b.dataset.v));V.open=null;draw()},
  day(b){V.d=+b.dataset.v;V.open=null;draw()},
@@ -207,7 +211,7 @@ document.addEventListener('input',e=>{if(e.target.id==='b-lb')V.draft.lb=e.targe
 document.addEventListener('change',e=>{const t=e.target;
  if(t.classList.contains('wt')){const v=num(t.value),c=find(t.dataset.k).cap||999;if(v==null||v<0){draw();return}edit(L=>{ex(L,t.dataset.k).w=Math.min(c,v)})}
  if(t.id==='note'){const L={...log(V.w,V.d),note:t.value,week:V.w,day:V.d};put(id(V.w,V.d),L)}
- if(t.id==='set-start'&&t.value){const d=parse(t.value);d.setDate(d.getDate()-(d.getDay()+6)%7);put('settings/main',{...conf(),start:iso(d)});draw()}
+ if(t.id==='set-start'&&t.value){begin(t.value)}
  if(t.id==='file'&&t.files[0])t.files[0].text().then(x=>{const j=JSON.parse(x),ok=j.app==='strength-tracker'&&j.docs&&Object.entries(j.docs).every(([p,d])=>/^(logs\/w\d+d\d|body\/\d{4}-\d\d-\d\d|settings\/main)$/.test(p)&&d?.v&&typeof d.v==='object');if(!ok)throw 0;
   let n=0;for(const p in j.docs)if(!docs[p]||(j.docs[p].v.at||0)>(docs[p].v.at||0)){docs[p]=j.docs[p];n++}keep();draw();$('msg').textContent='Restored. '+n+' newer entries added.'}).catch(()=>{$('msg').textContent='That is not a backup from this app.'}).finally(()=>{t.value=''});
  if(t.id==='set-first'&&num(t.value)){put('settings/main',{...conf(),startLb:num(t.value)});draw()}
