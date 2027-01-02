@@ -57,6 +57,8 @@ main{padding-top:16px}.prog{display:flex;gap:4px;margin:8px 0 14px}.prog i{flex:
 .pic{display:grid;place-items:center;height:210px;margin:2px 0 6px}.pic svg{grid-area:1/1;width:210px;height:210px;margin:0;fill:currentColor}
 @keyframes pose{0%,49.9%{opacity:1}50%,100%{opacity:0}}.two svg:first-child{animation:pose 2.8s infinite}.two svg:last-child{animation:pose 2.8s -1.4s infinite}
 @media(prefers-reduced-motion:reduce){.two{grid-template-columns:1fr 1fr}.two svg{width:100%}.two svg:last-child{grid-area:1/2}}
+.mv{list-style:none;margin:14px 0 0;padding:0}.mv li{display:flex;align-items:center;gap:14px;padding:8px 0;border-top:1px solid var(--line)}.mv b{font-size:17px}.mv .pic{flex:none;width:112px;height:112px;margin:0}.mv .pic svg{width:112px;height:112px}
+@media(prefers-reduced-motion:reduce){.mv .two{width:150px;height:76px}.mv .two svg{width:75px;height:75px}}
 .pf{display:flex;gap:13px;align-items:center;width:100%;text-align:left;padding:14px;margin:10px 0;border:2px solid transparent;border-radius:14px;font-weight:400}.pf b{font:700 23px/1.1 "Barlow Condensed",sans-serif}.pf .tick{border:2px solid var(--dim)}.pf.on{border-color:var(--lft2)}.pf.on .tick{background:var(--lft2);border-color:var(--lft2);color:var(--bg)}
 .cb{padding:2px 14px 16px}.how{background:none;padding:0;color:var(--link);margin-top:8px}
 .sum{background:var(--blue);color:#fff;border-radius:16px;padding:22px 18px}.sum .stats{margin:18px 0}.sum li{margin-bottom:4px}
@@ -94,6 +96,7 @@ nav button{flex:1;max-width:240px;background:none;min-height:48px}nav [aria-pres
 <script>{
 // newest first: version, date, changes. The build number is the count of releases.
 const LOG=[
+['1.9.0','Jan 2, 2027',['Moving drawings for every move on the warm-up and mobility cards','Arm circles and pull-aparts are listed as separate warm-up moves']],
 ['1.8.0','Dec 29, 2026',['Drawings on every exercise that swap between start and end positions','Drawings in the guided warm-up, mobility, cardio and plank timers']],
 ['1.7.0','Dec 29, 2026',['Start over button with two choices, a confirmation and an undo']],
 ['1.6.0','Dec 29, 2026',['Change the length of any timer with − and +','Plank times can be set on the card and carry forward','Stopping a plank early logs the seconds you held','Stretch and warm-up times are remembered','Rest timer can be shortened as well as extended']],
@@ -134,8 +137,8 @@ null,
  {k:'curl',n:'Curl',w:30,inc:5,ev:3,r:10,c:'Total weight including the bar. Elbows still, slow on the way down.'},
  {k:'rear',n:'Rear delt raise',w:5,inc:5,ev:4,cap:20,r:12,c:'Chest on the incline bench, thumbs up.'}],
 null,null];
-const WARM=[['Easy bike or walk','3 minutes'],['Cat-cow','10 slow reps'],['Hip hinge with a broomstick','10 reps. Keep the stick touching head, upper back and tailbone'],['Leg swings','10 each way, each leg'],['90/90 hip switches','8 each side'],['Arm circles and band or towel pull-aparts','10 each']];
-const LONG=[['Cat-cow','2 minutes, slow'],['Wall hinge','2 sets of 10. Stand a foot from a wall and touch it with your hips'],['Hamstring stretch on your back','60 seconds each leg, twice, using a towel'],['Half-kneeling hip flexor stretch','60 seconds each side, twice'],['90/90 hip stretch','60 seconds each side, twice'],['Deep squat hold','30 seconds, 4 times. Hold the rack for support'],['Ankle rocks at a wall','12 each side, twice'],['Open-book upper back rotation','8 each side, twice'],["Child's pose with side reach",'60 seconds each side'],['Slow roll-down toward your toes','5 easy reps, knees soft, no bouncing']];
+const WARM=[['bike','Easy bike or walk','3 minutes'],['catcow','Cat-cow','10 slow reps'],['stick','Hip hinge with a broomstick','10 reps. Keep the stick touching head, upper back and tailbone'],['swings','Leg swings','10 each way, each leg'],['switch','90/90 hip switches','8 each side'],['circles','Arm circles','10 each way'],['aparts','Pull-aparts','10 reps with a band or towel']];
+const LONG=[['catcow','Cat-cow','2 minutes, slow'],['wallh','Wall hinge','2 sets of 10. Stand a foot from a wall and touch it with your hips'],['hams','Hamstring stretch on your back','60 seconds each leg, twice, using a towel'],['hipflex','Half-kneeling hip flexor stretch','60 seconds each side, twice'],['ninety','90/90 hip stretch','60 seconds each side, twice'],['deep','Deep squat hold','30 seconds, 4 times. Hold the rack for support'],['ankle','Ankle rocks at a wall','12 each side, twice'],['book','Open-book upper back rotation','8 each side, twice'],['child',"Child's pose with side reach",'60 seconds each side'],['roll','Slow roll-down toward your toes','5 easy reps, knees soft, no bouncing']];
 // every exercise by key, and the workout profiles that arrange them
 const E=Object.fromEntries(LIFTS.flat().filter(Boolean).map(e=>[e.k,e])),pick=(...k)=>k.map(x=>E[x]);
 const PROF={balanced:{n:'Balanced',t:'Push on day 2, pull on day 5. Each gets its own full day.',lifts:LIFTS,titles:TITLE},
@@ -211,7 +214,7 @@ function where(){const n=dayNo(iso(new Date())),a=nowAt(),here=a&&a[0]===V.w&&a[
  $('wherein').innerHTML=!main?`<b>Today, ${full(new Date())}</b><span>${a?`Week ${a[0]}, day ${a[1]+1}`:''}</span>`:here?`<b>Today, ${full(new Date())}</b><span>Week ${V.w}, day ${V.d+1}</span>`:a?`<b>Viewing ${full(dateOf(V.w,V.d))}</b><button data-a="gotoday" id="gotoday">Go to today</button>`:`<b>Today, ${full(new Date())}</b><span>${n<0?`Day 1 is in ${-n} day${n===-1?'':'s'}`:'Program finished'}</span>`}
 // activities for a day: key, color type, title, detail line, finished
 function acts(w,d){const L=log(w,d),c=L.c||{};if(d===6)return[];if(!lifts(w,d)){return[{k:'cardio',y:'move',t:d===2?'Bike or treadmill':'Rower',s:cmin(w,d)+' minutes',ok:!!c.cardio},{k:'mob',y:'move',t:'Mobility',s:'30 minutes, 10 moves',ok:!!c.mob}]}
- return[{k:'warm',y:'warm',t:'Warm-up',s:'10 minutes, 6 moves',ok:!!c.warm},...lifts(w,d).map(e=>{const g=goal(e,d,w),l=L.ex?.[e.k]||{},r=(l.r||[]).slice(0,g.s).map(num),x=num(l.w)??g.w,n=r.filter(v=>v!=null).length,ok=n>=g.s,wt=x==null?'':x+' lb'+(e.cap&&!['tri','goblet','onearm'].includes(e.k)?' each hand':'')+', ';
+ return[{k:'warm',y:'warm',t:'Warm-up',s:'10 minutes, 7 moves',ok:!!c.warm},...lifts(w,d).map(e=>{const g=goal(e,d,w),l=L.ex?.[e.k]||{},r=(l.r||[]).slice(0,g.s).map(num),x=num(l.w)??g.w,n=r.filter(v=>v!=null).length,ok=n>=g.s,wt=x==null?'':x+' lb'+(e.cap&&!['tri','goblet','onearm'].includes(e.k)?' each hand':'')+', ';
   return{k:e.k,e,y:'lift',t:name(e,w),s:wt+(n?r.map(v=>v??'–').join(' / ')+(e.u?' '+e.u:''):test(w)&&e.main?'max reps':`${g.s} x ${g.r}${e.u?' '+e.u:''}`),ok}}),{k:'cardio',y:'move',t:FIN[d],s:cmin(w,d)+' minutes, easy pace',ok:!!c.cardio}]}
 const short=(e,w)=>name(e,w).split(',')[0].replace(/ or .*/,'').replace('dumbbell ','');
 // in an alternating pair, the next set goes to whichever partner has fewer sets logged
@@ -220,7 +223,7 @@ function nextUp(){if(V.tab!=='today')return'Rest';const a=acts(V.w,V.d).find(a=>
 const openKey=()=>V.card===undefined?acts(V.w,V.d).find(a=>!a.ok)?.k:V.card;
 function advance(from,to){const S=acts(V.w,V.d),n=S.findIndex(a=>a.k===from);to??=(S.slice(n+1).find(a=>!a.ok)||S.find(a=>!a.ok))?.k;V.card=to;draw();const k=openKey(),el=k&&k!==from?$('card-'+k):k?null:$('done');if(el){el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});($('h-'+k)||el).focus({preventScroll:true})}}
 const chk=(k,on)=>`<button class="big" id="c-${k}" data-a="chk" data-v="${k}">${on?'Mark as not done':'Mark done'}</button>`;
-const list=a=>`<dl>${a.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`;
+const list=a=>`<ul class="mv">${a.map(([k,n,t])=>`<li>${pic(k,n)}<div><b>${n}</b><br><span class="dim">${t}</span></div></li>`).join('')}</ul>`;
 function head(){where();const{w,d}=V,P=PH[ph(w)],a=nowAt();
  if(V.tab!=='today'){$('head').innerHTML=`<h1>${V.tab==='plan'?'20 weeks':'Progress'}</h1><p>${nice(dateOf(1,0))} to ${nice(dateOf(20,6))}</p>`;return}
  const L=lifts(w,d),tag=light(w)?'lighter week':test(w)?'retest week':P.n;let pic='';
@@ -236,8 +239,7 @@ function exercise(e,w,d){const g=goal(e,d,w),l=log(w,d).ex?.[e.k]||{},x=num(l.w)
  ${wu?`<p class="small dim">${wu}</p>`:''}<div class="sets">${Array.from({length:g.s},(_,i)=>{const v=num(r[i]);return`<button id="s-${e.k}-${i}" data-a="set" data-k="${e.k}" data-v="${i}" class="${v==null?'':v>=g.r?'hit':'low'}" aria-label="Set ${i+1}, ${v==null?'not logged':v+' done'}">${v??g.r}</button>`}).join('')}</div>
  ${op>=0&&r[op]!=null?`<div class="fix"><span>Set ${op+1}</span><button id="f-m" data-a="rep" data-v="-1" aria-label="One fewer">−</button><button id="f-p" data-a="rep" data-v="1" aria-label="One more">+</button><button data-a="clear" id="f-c">Clear</button></div>`:''}${e.u&&r.slice(0,g.s).some(v=>v==null)||e.u&&r.length<g.s?`<button class="big go" data-a="hold" data-k="${e.k}" id="g-${e.k}">Time set ${Array.from({length:g.s},(_,i)=>r[i]).findIndex(v=>v==null)+1}, ${g.r} sec</button>`:''}<button class="how" data-a="how" data-v="${e.k}" id="how-${e.k}" aria-expanded="${V.how===e.k}">${V.how===e.k?'Hide tips':'How to do it'}</button>${V.how===e.k?`<p>${w>5&&e.c2||e.c}</p>`:''}`}
 const starter=(k,t,w,d)=>{const at=log(w,d).flow?.[k]||log(w,d).left?.[k];return`<button class="big go" data-a="play" data-v="${k}" id="g-${k}">${at?'Resume':'Start'} ${t}</button>${at?`<button class="big" data-a="play" data-v="${k}" data-new="1" id="n-${k}">Start over</button>`:''}`};
-const moves=(k,a)=>`<button class="how" data-a="how" data-v="${k}" id="how-${k}" aria-expanded="${V.how===k}">${V.how===k?'Hide the moves':'Show the moves'}</button>${V.how===k?list(a):''}`;
-const body=(a,w,d)=>{const c=log(w,d).c||{};return a.e?exercise(a.e,w,d):(a.k==='warm'?starter('warm','guided warm-up',w,d)+moves('warm',WARM):a.k==='mob'?'<p>Aimed at bending: hamstrings, hips and back. Stretch to tension, not pain.</p>'+starter('mob','guided flow',w,d)+moves('mob',LONG):`<p>${d===2||d===5?cardio(w,d).t:'Easy enough that you can still talk'}.</p>`+starter('cardio',d===5?'interval timer':'timer',w,d))+chk('cardio'===a.k?'cardio':a.k,c[a.k])};
+const body=(a,w,d)=>{const c=log(w,d).c||{};return a.e?exercise(a.e,w,d):(a.k==='warm'?starter('warm','guided warm-up',w,d):a.k==='mob'?'<p>Aimed at bending: hamstrings, hips and back. Stretch to tension, not pain.</p>'+starter('mob','guided flow',w,d):`<p>${d===2||d===5?cardio(w,d).t:'Easy enough that you can still talk'}.</p>`+starter('cardio',d===5?'interval timer':'timer',w,d))+chk(a.k,c[a.k])+(a.k==='warm'?list(WARM):a.k==='mob'?list(LONG):'')};
 function workout(){const{w,d}=V,L=log(w,d);if(d===6){main.innerHTML=`<section><h2>Nothing to log today</h2><p>Missed a session this week? Tap its day above and do it now, or use lunch or an evening. Leave a day between the squat and hinge sessions.</p></section>`;return}
  if(V.sum&&L.done){summary(w,d,L);return}
  const S=acts(w,d),o=openKey(),n=S.filter(a=>a.ok).length;

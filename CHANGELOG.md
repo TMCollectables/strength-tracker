@@ -1,5 +1,10 @@
 # Revision log
 
+## Version 1.9.0, build 11 (Jan 2, 2027)
+
+- Moving drawings for every move on the warm-up and mobility cards
+- Arm circles and pull-aparts are listed as separate warm-up moves
+
 ## Version 1.8.0, build 10 (Dec 29, 2026)
 
 - Drawings on every exercise that swap between start and end positions
